@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#44a7ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="水分記録">
+  <title>水分記録</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;background:#f3f9ff;color:#18324b}
+    .wrap{max-width:760px;margin:0 auto;padding:16px}
+    .card{background:#fff;border:1px solid #d8e6f2;border-radius:18px;padding:16px;margin-bottom:14px}
+    h1{margin:0 0 8px;font-size:28px}
+    h2{margin:0 0 10px;font-size:20px}
+    .hero{background:linear-gradient(135deg,#44a7ff,#86d5ff);color:#fff}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .stat{background:#f8fbff;border:1px solid #d8e6f2;border-radius:14px;padding:12px}
+    .label{font-size:12px;color:#688099}
+    .value{font-size:28px;font-weight:700;margin-top:4px}
+    .progress{height:18px;background:#e6f3ff;border-radius:999px;overflow:hidden;border:1px solid #d4e6f7;margin:10px 0 14px}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,#44a7ff,#86d5ff)}
+    .buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    button{border:none;border-radius:14px;padding:14px 10px;font-size:16px;font-weight:700}
+    .q{background:#eaf5ff;color:#1665a8}
+    .p{background:#44a7ff;color:#fff}
+    .d{background:#fff4f4;color:#b64646;border:1px solid #f0d1d1}
+    .g{background:#fff;color:#18324b;border:1px solid #d8e6f2}
+    input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #d8e6f2;font-size:16px}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .list{display:flex;flex-direction:column;gap:10px}
+    .item{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #d8e6f2;border-radius:14px;padding:12px;background:#fcfeff}
+    .small{font-size:13px;color:#688099}
+    .days{display:grid;gap:8px}
+    .day{display:grid;grid-template-columns:68px 1fr 72px;gap:10px;align-items:center}
+    .mini{height:10px;background:#edf6fe;border-radius:999px;overflow:hidden;border:1px solid #d8ebfa}
+    .mini span{display:block;height:100%;width:0;background:linear-gradient(90deg,#73c5ff,#39a1ff)}
+    .note{font-size:12px;color:#688099;margin-top:8px}
+    @media (max-width:640px){
+      .stats{grid-template-columns:1fr}
+      .buttons{grid-template-columns:repeat(2,1fr)}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card hero">
+    <h1>水分記録</h1>
+    <div>飲んだ量をすぐ記録。今日の合計、残り量、過去7日分が見られます。</div>
+  </div>
+
+  <div class="card">
+    <h2>今日の記録</h2>
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <div class="stats">
+      <div class="stat"><div class="label">今日の合計</div><div class="value"><span id="total">0</span> <span style="font-size:16px">ml</span></div></div>
+      <div class="stat"><div class="label">目標</div><div class="value"><span id="goalView">2000</span> <span style="font-size:16px">ml</span></div></div>
+      <div class="stat"><div class="label">残り</div><div class="value"><span id="remain">2000</span> <span style="font-size:16px">ml</span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>クイック記録</h2>
+    <div class="buttons">
+      <button class="q" id="b150">+150 ml</button>
+      <button class="q" id="b200">+200 ml</button>
+      <button class="q" id="b300">+300 ml</button>
+      <button class="q" id="b500">+500 ml</button>
+    </div>
+
+    <div style="height:16px"></div>
+    <h2 style="font-size:18px">任意の量を追加</h2>
+    <div class="row">
+      <div style="flex:1 1 220px"><input id="custom" type="number" min="1" step="1" placeholder="例：250"></div>
+      <button class="p" id="addBtn">追加する</button>
+    </div>
+
+    <div style="height:16px"></div>
+    <div class="row">
+      <button class="g" id="undoBtn">最後の1件を取り消す</button>
+      <button class="d" id="resetBtn">今日の記録をリセット</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>今日の履歴</h2>
+    <div id="list" class="list"></div>
+  </div>
+
+  <div class="card">
+    <h2>設定</h2>
+    <div class="small" style="margin-bottom:6px">1日の目標量（ml）</div>
+    <div class="row">
+      <div style="flex:1 1 220px"><input id="goalInput" type="number" min="100" step="50" placeholder="2000"></div>
+      <button class="p" id="saveGoalBtn">保存</button>
+    </div>
+
+    <div style="height:18px"></div>
+    <h2>過去7日間</h2>
+    <div id="week" class="days"></div>
+    <div class="note">記録はこのブラウザ内に保存されます。</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='hydration_pwa_v1';
+  var state={goal:2000,entries:[]};
+
+  function safeLoad(){
+    try{
+      var raw=localStorage.getItem(KEY);
+      if(raw){
+        var s=JSON.parse(raw);
+        if(s && typeof s==='object'){
+          state.goal=Number(s.goal)||2000;
+          state.entries=Array.isArray(s.entries)?s.entries:[];
+        }
+      }
+    }catch(e){}
+  }
+  function safeSave(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function todayKey(){
+    var d=new Date();
+    return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  }
+  function timeText(iso){
+    return new Date(iso).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+  }
+  function totalFor(key){
+    var t=0;
+    for(var i=0;i<state.entries.length;i++){
+      if(state.entries[i].date===key) t += Number(state.entries[i].amount)||0;
+    }
+    return t;
+  }
+  function add(amount){
+    amount=Number(amount);
+    if(!(amount>0)){ alert('量を入力してください'); return; }
+    state.entries.push({id:String(Date.now())+'_'+Math.random(), amount:Math.round(amount), date:todayKey(), at:new Date().toISOString()});
+    safeSave(); render();
+  }
+  function undo(){
+    var key=todayKey(), idx=-1, latest=0;
+    for(var i=0;i<state.entries.length;i++){
+      var e=state.entries[i];
+      if(e.date===key){
+        var t=Date.parse(e.at)||0;
+        if(t>=latest){ latest=t; idx=i; }
+      }
+    }
+    if(idx>=0){ state.entries.splice(idx,1); safeSave(); render(); }
+  }
+  function resetToday(){
+    if(!confirm('今日の記録をすべて消しますか？')) return;
+    var key=todayKey(), next=[];
+    for(var i=0;i<state.entries.length;i++){
+      if(state.entries[i].date!==key) next.push(state.entries[i]);
+    }
+    state.entries=next; safeSave(); render();
+  }
+  function del(id){
+    var next=[];
+    for(var i=0;i<state.entries.length;i++){
+      if(state.entries[i].id!==id) next.push(state.entries[i]);
+    }
+    state.entries=next; safeSave(); render();
+  }
+  function saveGoal(){
+    var v=Number(document.getElementById('goalInput').value);
+    if(!(v>=100)){ alert('目標量を正しく入力してください'); return; }
+    state.goal=Math.round(v); safeSave(); render();
+  }
+  function render(){
+    var key=todayKey();
+    var total=totalFor(key);
+    var goal=Number(state.goal)||2000;
+    var remain=Math.max(goal-total,0);
+    document.getElementById('total').textContent=String(total);
+    document.getElementById('goalView').textContent=String(goal);
+    document.getElementById('remain').textContent=String(remain);
+    document.getElementById('goalInput').value=String(goal);
+    document.getElementById('bar').style.width=Math.min(100,total/goal*100)+'%';
+
+    var today=state.entries.filter(function(e){ return e.date===key; }).sort(function(a,b){ return Date.parse(b.at)-Date.parse(a.at); });
+    var list=document.getElementById('list');
+    if(!today.length){
+      list.innerHTML='<div class="item"><div><div>まだ記録がありません</div><div class="small">上のボタンから追加してください。</div></div></div>';
+    }else{
+      var html='';
+      for(var i=0;i<today.length;i++){
+        var e=today[i];
+        html += '<div class="item"><div><div>'+timeText(e.at)+' に記録</div><div class="small">'+e.date+'</div></div><div class="row"><div style="font-weight:800;color:#1665a8">'+e.amount+' ml</div><button class="g" data-del="'+e.id+'" style="padding:10px 12px;font-size:13px">削除</button></div></div>';
+      }
+      list.innerHTML=html;
+      var dels=list.querySelectorAll('[data-del]');
+      for(var j=0;j<dels.length;j++){
+        dels[j].addEventListener('click', function(){ del(this.getAttribute('data-del')); });
+      }
+    }
+
+    var week=document.getElementById('week');
+    var now=new Date(), html2='';
+    for(var k=6;k>=0;k--){
+      var d=new Date(now); d.setDate(now.getDate()-k);
+      var dk=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+      var dt=totalFor(dk);
+      var pct=Math.min(100, dt/goal*100);
+      html2 += '<div class="day"><div>'+(d.getMonth()+1)+'/'+d.getDate()+'</div><div class="mini"><span style="width:'+pct+'%"></span></div><div style="text-align:right">'+dt+' ml</div></div>';
+    }
+    week.innerHTML=html2;
+  }
+
+  safeLoad();
+
+  document.getElementById('b150').addEventListener('click', function(){ add(150); });
+  document.getElementById('b200').addEventListener('click', function(){ add(200); });
+  document.getElementById('b300').addEventListener('click', function(){ add(300); });
+  document.getElementById('b500').addEventListener('click', function(){ add(500); });
+  document.getElementById('addBtn').addEventListener('click', function(){ add(document.getElementById('custom').value); document.getElementById('custom').value=''; });
+  document.getElementById('undoBtn').addEventListener('click', undo);
+  document.getElementById('resetBtn').addEventListener('click', resetToday);
+  document.getElementById('saveGoalBtn').addEventListener('click', saveGoal);
+  document.getElementById('custom').addEventListener('keydown', function(e){ if(e.key==='Enter'){ add(this.value); this.value=''; } });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "水分記録",
+  "short_name": "水分記録",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f9ff",
+  "theme_color": "#44a7ff",
+  "icons": []
+}
